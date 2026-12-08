@@ -36,6 +36,8 @@ jobs:
     timeout-minutes: 30
     env:
       NODE_ENV: test
+      JWT_ACCESS_EXPIRES_IN: 15m
+      REFRESH_TOKEN_EXPIRES_DAYS: '7'
       MONGODB_TEST_URI: mongodb://127.0.0.1:27017/clube_planner_test?replicaSet=rs0&directConnection=true
       FRONTEND_URL: http://localhost:5173
     steps:
