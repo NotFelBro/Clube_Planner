@@ -2,10 +2,15 @@ name: CI
 
 on:
   push:
-    branches: [main, 'chore/github-professionalizacao']
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish_v1:
+        description: Publicar v1.0.0 após todas as verificações (somente main)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -73,3 +78,20 @@ jobs:
       - name: Auditar frontend
         if: ${{ !cancelled() }}
         run: npm audit --prefix frontend --audit-level=high
+
+
+  release:
+    name: Publicar release v1.0.0
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_v1 && github.ref == 'refs/heads/main' }}
+    needs: [frontend, backend, audit]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Publicar versão inicial
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v1.0.0 --target "$GITHUB_SHA" --title "Clube Planner v1.0.0" --notes-file CHANGELOG.md
