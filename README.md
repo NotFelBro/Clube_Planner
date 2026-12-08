@@ -1,5 +1,12 @@
 # Clube Planner
 
+[![CI](https://github.com/NotFelBro/Clube_Planner/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NotFelBro/Clube_Planner/actions/workflows/ci.yml)
+[![Node.js 24](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-19-087EA4?logo=react&logoColor=white)](https://react.dev/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-8-00684A?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Vercel](https://img.shields.io/badge/Vercel-site-000000?logo=vercel&logoColor=white)](https://clube-planner.vercel.app/)
+[![Releases](https://img.shields.io/github/v/release/NotFelBro/Clube_Planner?label=release)](https://github.com/NotFelBro/Clube_Planner/releases)
+
 O Clube Planner é uma loja virtual de papelaria com vitrine, sacola, checkout e painel administrativo. O frontend é feito em React e o backend em Express, com dados persistidos em MongoDB. A versão pública está hospedada na Vercel e usa MongoDB Atlas.
 
 [Abrir a loja](https://clube-planner.vercel.app/loja) · [Acessar a conta](https://clube-planner.vercel.app/login) · [Painel administrativo](https://clube-planner.vercel.app/admin)
@@ -92,3 +99,22 @@ npm run deploy:check -- https://clube-planner.vercel.app
 | [Frete por CEP](docs/frete-por-cep.md) | Faixas de frete e critérios de cupons |
 | [Acesso por e-mail](docs/acesso-email.md) | Confirmação e recuperação da conta |
 | [Status dos requisitos](docs/status-requisitos.md) | Acompanhamento dos requisitos do projeto |
+
+## Integração contínua e versões
+
+O [GitHub Actions](https://github.com/NotFelBro/Clube_Planner/actions) verifica o build do frontend, executa testes com um MongoDB 8 local e isolado em replica set e audita as dependências do frontend e do backend. O pipeline não utiliza o banco Atlas, credenciais de pagamento ou de e-mail da loja.
+
+Consulte o [CHANGELOG](CHANGELOG.md) para acompanhar as versões. A primeira release, `v1.0.0`, é publicada uma única vez após a aprovação das verificações na branch `main`. A execução manual em Actions → CI → Run workflow, na branch `main`, também permite publicar a versão inicial. A implantação permanece sob responsabilidade da integração existente com a Vercel.
+
+### GitHub Packages (Docker)
+
+O workflow [Docker package](https://github.com/NotFelBro/Clube_Planner/actions/workflows/packages.yml) compila e testa a imagem do frontend e publica no GitHub Container Registry a partir da branch `main` (tags `latest` e SHA do commit). A imagem contém somente a interface e o servidor Caddy; a API e o MongoDB permanecem serviços separados. Nenhuma credencial de produção é incluída.
+
+Para executar localmente com a API já iniciada na porta 3002:
+
+```bash
+docker build -f frontend/Dockerfile -t clube-planner-frontend .
+docker run --rm -p 8080:8080 --add-host=host.docker.internal:host-gateway clube-planner-frontend
+```
+
+Acesse http://localhost:8080/loja. Para operações autenticadas, configure a origem autorizada do backend (`FRONTEND_URL=http://localhost:8080`) e os parâmetros locais da API. Em outras redes, use `-e API_UPSTREAM=nome-do-backend:3002`. A imagem publicada pode ser obtida com `docker pull ghcr.io/notfelbro/clube-planner-frontend:latest` após a publicação, mediante acesso ao pacote. A hospedagem Vercel não depende desta imagem.
