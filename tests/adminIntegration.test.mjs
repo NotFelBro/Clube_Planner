@@ -284,7 +284,8 @@ it('concilia pagamento com frete separado e atualiza perfil, pedidos pagos e fat
  const p=await produto(),pedido=(await comprar(p)).body.data.pedido;
  await Order.updateOne({_id:pedido.id},{$set:{preferenceId:'preferencia-teste'}});
  const approved={...pagamento(pedido), transaction_amount:4, shipping_amount:3,date_approved:new Date().toISOString()};
- vi.spyOn(mp,'buscarPagamentos').mockResolvedValue([approved]);
+ vi.stubEnv('MP_ACCESS_TOKEN', 'TEST-ci-ficticio');
+  vi.spyOn(mp,'buscarPagamentos').mockResolvedValue([approved]);
  const base=(await api(admin,'get','/api/v1/admin/overview?ambiente=teste')).body.data.indicadores;
  const sync=await api(cliente,'post','/api/v1/shop/orders/sync',{});
  expect(sync.status).toBe(200);expect(sync.body.data).toMatchObject({consultados:1,falhas:0});
@@ -317,7 +318,8 @@ it('conciliação de um pedido com falha não impede aprovação dos outros nem 
  const p=await produto(),a=(await comprar(p,1)).body.data.pedido,b=(await comprar(p,1)).body.data.pedido;
  await Order.updateMany({_id:{$in:[a.id,b.id]}},{$set:{preferenceId:'preferencia-teste'}});
  vi.spyOn(console,'error').mockImplementation(()=>{});
- vi.spyOn(mp,'buscarPagamentos').mockImplementation(async id=>{if(id===a.id)throw Error('provedor indisponível');return[pagamento(b)];});
+ vi.stubEnv('MP_ACCESS_TOKEN', 'TEST-ci-ficticio');
+  vi.spyOn(mp,'buscarPagamentos').mockImplementation(async id=>{if(id===a.id)throw Error('provedor indisponível');return[pagamento(b)];});
  const resultado=await require('../src/services/paymentReconciliationService').conciliarPedidos({userId:cliente.user.id});
  expect(resultado).toMatchObject({consultados:2,falhas:1});
  expect((await Order.findById(a.id)).status).toBe('aguardando_pagamento');expect((await Order.findById(b.id)).status).toBe('pago');
