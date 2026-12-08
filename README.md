@@ -104,4 +104,17 @@ npm run deploy:check -- https://clube-planner.vercel.app
 
 O [GitHub Actions](https://github.com/NotFelBro/Clube_Planner/actions) verifica o build do frontend, executa testes com um MongoDB 8 local e isolado em replica set e audita as dependências do frontend e do backend. O pipeline não utiliza o banco Atlas, credenciais de pagamento ou de e-mail da loja.
 
-Consulte o [CHANGELOG](CHANGELOG.md) para acompanhar as versões. A primeira release, `v1.0.0`, pode ser publicada manualmente em Actions → CI → Run workflow, na branch `main`, ativando a opção de publicação. A release só é criada após a aprovação das verificações. A implantação permanece sob responsabilidade da integração existente com a Vercel.
+Consulte o [CHANGELOG](CHANGELOG.md) para acompanhar as versões. A primeira release, `v1.0.0`, é publicada uma única vez após a aprovação das verificações na branch `main`. A execução manual em Actions → CI → Run workflow, na branch `main`, também permite publicar a versão inicial. A implantação permanece sob responsabilidade da integração existente com a Vercel.
+
+### GitHub Packages (Docker)
+
+O workflow [Docker package](https://github.com/NotFelBro/Clube_Planner/actions/workflows/packages.yml) compila e testa a imagem do frontend e publica no GitHub Container Registry a partir da branch `main` (tags `latest` e SHA do commit). A imagem contém somente a interface e o servidor Caddy; a API e o MongoDB permanecem serviços separados. Nenhuma credencial de produção é incluída.
+
+Para executar localmente com a API já iniciada na porta 3002:
+
+```bash
+docker build -t clube-planner-frontend frontend
+docker run --rm -p 8080:8080 --add-host=host.docker.internal:host-gateway clube-planner-frontend
+```
+
+Acesse http://localhost:8080/loja. Para operações autenticadas, configure a origem autorizada do backend (`FRONTEND_URL=http://localhost:8080`) e os parâmetros locais da API. Em outras redes, use `-e API_UPSTREAM=nome-do-backend:3002`. A imagem publicada pode ser obtida com `docker pull ghcr.io/notfelbro/clube-planner-frontend:latest` após a publicação, mediante acesso ao pacote. A hospedagem Vercel não depende desta imagem.
