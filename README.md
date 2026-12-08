@@ -1,5 +1,12 @@
 # Clube Planner
 
+[![CI](https://github.com/NotFelBro/Clube_Planner/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NotFelBro/Clube_Planner/actions/workflows/ci.yml)
+[![Node.js 24](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-19-087EA4?logo=react&logoColor=white)](https://react.dev/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-8-00684A?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Vercel](https://img.shields.io/badge/Vercel-site-000000?logo=vercel&logoColor=white)](https://clube-planner.vercel.app/)
+[![Releases](https://img.shields.io/github/v/release/NotFelBro/Clube_Planner?label=release)](https://github.com/NotFelBro/Clube_Planner/releases)
+
 O Clube Planner é uma loja virtual de papelaria com vitrine, sacola, checkout e painel administrativo. O frontend é feito em React e o backend em Express, com dados persistidos em MongoDB. A versão pública está hospedada na Vercel e usa MongoDB Atlas.
 
 [Abrir a loja](https://clube-planner.vercel.app/loja) · [Acessar a conta](https://clube-planner.vercel.app/login) · [Painel administrativo](https://clube-planner.vercel.app/admin)
@@ -92,3 +99,9 @@ npm run deploy:check -- https://clube-planner.vercel.app
 | [Frete por CEP](docs/frete-por-cep.md) | Faixas de frete e critérios de cupons |
 | [Acesso por e-mail](docs/acesso-email.md) | Confirmação e recuperação da conta |
 | [Status dos requisitos](docs/status-requisitos.md) | Acompanhamento dos requisitos do projeto |
+
+## Integração contínua e versões
+
+O [GitHub Actions](https://github.com/NotFelBro/Clube_Planner/actions) verifica o build do frontend, executa testes com um MongoDB 8 local e isolado em replica set e audita as dependências do frontend e do backend. O pipeline não utiliza o banco Atlas, credenciais de pagamento ou de e-mail da loja.
+
+Consulte o [CHANGELOG](CHANGELOG.md) para acompanhar as versões. A primeira release, `v1.0.0`, pode ser publicada manualmente em Actions → CI → Run workflow, na branch `main`, ativando a opção de publicação. A release só é criada após a aprovação das verificações. A implantação permanece sob responsabilidade da integração existente com a Vercel.
