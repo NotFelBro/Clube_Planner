@@ -97,3 +97,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create v1.0.0 --target "$GITHUB_SHA" --title "Clube Planner v1.0.0" --notes-file CHANGELOG.md
+
+
+  audit_patch:
+    name: Gerar correções de dependências para revisão
+    if: github.event_name == 'pull_request' && github.head_ref == 'chore/github-professionalizacao'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Gerar atualização dos lockfiles sem executar scripts
+        run: |
+          npm audit fix --package-lock-only --ignore-scripts --no-fund || true
+          npm audit fix --package-lock-only --ignore-scripts --no-fund --prefix frontend || true
+          git diff -- package.json package-lock.json frontend/package.json frontend/package-lock.json
