@@ -84,7 +84,7 @@ jobs:
 
   release:
     name: Publicar release v1.0.0
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_v1 && github.ref == 'refs/heads/main' }}
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_v1)) }}
     needs: [frontend, backend, audit]
     runs-on: ubuntu-latest
     permissions:
@@ -96,23 +96,10 @@ jobs:
       - name: Publicar versão inicial
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v1.0.0 --target "$GITHUB_SHA" --title "Clube Planner v1.0.0" --notes-file CHANGELOG.md
-
-
-  audit_patch:
-    name: Gerar correções de dependências para revisão
-    if: github.event_name == 'pull_request' && github.head_ref == 'chore/github-professionalizacao'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '24'
-      - name: Gerar atualização dos lockfiles sem executar scripts
         run: |
-          npm audit fix --package-lock-only --ignore-scripts --no-fund || true
-          npm audit fix --package-lock-only --ignore-scripts --no-fund --prefix frontend || true
-          git diff -- package.json package-lock.json frontend/package.json frontend/package-lock.json
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "A release v1.0.0 já existe; nenhuma alteração realizada."
+          else
+            gh release create v1.0.0 --target "$GITHUB_SHA" --title "Clube Planner v1.0.0" --notes-file CHANGELOG.md
+          fi
+
