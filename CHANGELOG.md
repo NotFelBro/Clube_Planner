@@ -2,7 +2,7 @@
 
 Todas as mudanças relevantes do Clube Planner serão registradas neste documento.
 
-## [1.0.0] — Versão inicial de referência (publicação pendente)
+## [1.0.0] — Versão inicial de referência
 
 ### Funcionalidades
 
@@ -17,4 +17,6 @@ Todas as mudanças relevantes do Clube Planner serão registradas neste document
 ### Manutenção
 
 - Pipeline de build do frontend, testes do backend e auditoria de dependências.
-- Publicação manual da release após aprovação das verificações automatizadas.
+- Publicação da release após aprovação das verificações automatizadas na main.
+- Imagem Docker do frontend no GitHub Container Registry.
+- Atualizações de segurança de dependências registradas nos lockfiles.
