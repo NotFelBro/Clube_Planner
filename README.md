@@ -113,7 +113,7 @@ O workflow [Docker package](https://github.com/NotFelBro/Clube_Planner/actions/w
 Para executar localmente com a API já iniciada na porta 3002:
 
 ```bash
-docker build -t clube-planner-frontend frontend
+docker build -f frontend/Dockerfile -t clube-planner-frontend .
 docker run --rm -p 8080:8080 --add-host=host.docker.internal:host-gateway clube-planner-frontend
 ```
 
